@@ -143,34 +143,59 @@ El score de anomalía es negativo para anómalos; valores más negativos indican
 
 ---
 
+## Scripts del proyecto
+
+### `mvp_evolucion_patrimonial.py` — Pipeline principal (EJECUTAR PRIMERO)
+
+Es el script central del proyecto. Lee los archivos `completo.json.gz` de `sistema_1/`, limpia los datos, calcula métricas de evolución patrimonial, aplica Isolation Forest y genera los resultados. **Este es el único script obligatorio para obtener resultados.**
+
+Salidas: `resultados/top_20_anomalos.csv`, `resultados/metricas_servidores.csv`, `resultados/datos_limpios.csv` y las gráficas PNG en `resultados/`.
+
+### `visualizaciones_reporte.py` — Gráficas adicionales (opcional)
+
+Lee los CSV generados por el pipeline principal y produce 8 gráficas de mayor calidad para incluir en el reporte o tesis. Requiere que el paso 1 ya haya sido ejecutado.
+
+Salidas: 8 archivos PNG en `resultados/graficas_reporte/`.
+
+### `generar_reportes_pdf.py` — Reportes PDF (opcional)
+
+Genera dos documentos PDF a partir de los resultados del pipeline:
+- `resultados/reporte_ejecutivo.pdf` — Reporte para tomadores de decisión
+- `resultados/articulo_cientifico.pdf` — Artículo en formato académico
+
+Requiere que el paso 1 (y opcionalmente el paso 2) ya hayan sido ejecutados.
+
+---
+
 ## Requisitos
 
 ### Dependencias Python
 
-```
-pandas >= 2.0
-numpy >= 1.24
-matplotlib >= 3.7
-scikit-learn >= 1.3
-```
+| Paquete | Versión probada |
+|---|---|
+| `numpy` | 2.4.3 |
+| `pandas` | 3.0.1 |
+| `matplotlib` | 3.10.8 |
+| `scikit-learn` | 1.8.0 |
+| `Pillow` | 12.1.1 |
 
 ### Instalación
 
 ```bash
-# Crear y activar el entorno virtual (ya incluido en el repo si clonaste completo)
+# Crear y activar el entorno virtual
 python -m venv venv_s1_declaraciones
 venv_s1_declaraciones\Scripts\activate   # Windows
 # source venv_s1_declaraciones/bin/activate  # Linux/Mac
 
-# Instalar dependencias
-pip install pandas numpy matplotlib scikit-learn
+# Instalar dependencias desde el archivo de requerimientos
+pip install -r requirements.txt
 ```
 
 ---
 
 ## Ejecución
 
-### Paso 1: Correr el pipeline principal
+### Paso 1 (obligatorio): Pipeline principal
 
 ```bash
 # Activar el entorno virtual
@@ -180,7 +205,7 @@ venv_s1_declaraciones\Scripts\activate
 python mvp_evolucion_patrimonial.py
 ```
 
-**Tiempo estimado:** 5-15 minutos dependiendo del hardware (sin SABG).
+Al finalizar se generan los CSV y las primeras gráficas en `resultados/`. Este es el único paso necesario para obtener el ranking de anomalías (`top_20_anomalos.csv`).
 
 Para incluir el archivo SABG (Secretaría de la Función Pública, ~2.1 GB descomprimido), editar en `mvp_evolucion_patrimonial.py`:
 
@@ -188,9 +213,7 @@ Para incluir el archivo SABG (Secretaría de la Función Pública, ~2.1 GB desco
 EXCLUIR_SABG = False  # Cambia de True a False
 ```
 
-### Paso 2: Generar gráficas para el reporte
-
-Una vez que el pipeline generó los CSVs en `resultados/`:
+### Paso 2 (opcional): Gráficas adicionales para el reporte
 
 ```bash
 python visualizaciones_reporte.py
@@ -198,14 +221,27 @@ python visualizaciones_reporte.py
 
 Las gráficas se guardan en `resultados/graficas_reporte/`.
 
+### Paso 3 (opcional): Generar reportes PDF
+
+```bash
+python generar_reportes_pdf.py
+```
+
+Los PDFs se guardan en `resultados/`.
+
 ### Archivos generados
 
-| Archivo | Descripción |
-|---|---|
-| `resultados/top_20_anomalos.csv` | Ranking de los 20 servidores más anómalos |
-| `resultados/metricas_servidores.csv` | Métricas completas de todos los servidores (con etiqueta anomalía) |
-| `resultados/datos_limpios.csv` | Serie temporal limpia (un registro por servidor/año) |
-| `resultados/graficas_reporte/*.png` | 8 gráficas para el reporte de tesis |
+| Archivo | Generado por | Descripción |
+|---|---|---|
+| `resultados/top_20_anomalos.csv` | Paso 1 | **Resultado principal** — ranking de los 20 servidores más anómalos |
+| `resultados/metricas_servidores.csv` | Paso 1 | Métricas completas de todos los servidores analizados |
+| `resultados/datos_limpios.csv` | Paso 1 | Serie temporal limpia (un registro por servidor/año) |
+| `resultados/distribucion_cagr.png` | Paso 1 | Histograma CAGR: normales vs anómalos |
+| `resultados/scatter_patrimonio_ingreso.png` | Paso 1 | Scatter patrimonio vs ingresos |
+| `resultados/anomalo_*.png` | Paso 1 | Evolución patrimonial individual de los top 5 |
+| `resultados/graficas_reporte/*.png` | Paso 2 | 8 gráficas de alta calidad para el reporte |
+| `resultados/reporte_ejecutivo.pdf` | Paso 3 | Reporte ejecutivo para tomadores de decisión |
+| `resultados/articulo_cientifico.pdf` | Paso 3 | Artículo en formato académico |
 
 ---
 
@@ -256,5 +292,5 @@ visualizaciones_reporte.py
 
 ## Autor
 
-Tesis de maestría — 2025
+Héctor Omar Hernández Franco - Experimento 1 para tesis de maestría — 2025
 Datos: Plataforma Digital Nacional — [https://www.plataformadigitalnacional.org](https://www.plataformadigitalnacional.org)
